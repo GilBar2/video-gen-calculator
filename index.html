@@ -176,6 +176,27 @@
       line-height: 1.4;
     }
 
+    /* ── Countdown timer ────────────────────────────────────────── */
+    .countdown {
+      display: inline-block;
+      margin-top: 0.55rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--note-text);
+      background: var(--note-bg);
+      border: 1px solid var(--note-border);
+      border-radius: 6px;
+      padding: 0.25rem 0.6rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .countdown.ended {
+      color: var(--text-muted);
+      background: var(--surface);
+      border-color: var(--border);
+    }
+
     /* ── Contextual note ─────────────────────────────────────────── */
     .note {
       background: var(--note-bg);
@@ -214,6 +235,7 @@
   <div class="container">
     <header>
       <h1>KREA Pro · Daily Output Calculator</h1>
+      <span class="countdown" id="countdown"></span>
       <p class="subtitle">Estimate how many minutes of AI video you can generate in a workday.</p>
     </header>
 
@@ -240,11 +262,11 @@
       <div class="slider-row">
         <div class="slider-label">
           Clip length
-          <small>minutes per clip</small>
+          <small>seconds per clip</small>
         </div>
         <div class="slider-control">
-          <input type="range" id="s-cliplength" min="0.10" max="1.00" step="0.05" value="0.25">
-          <span class="slider-val" id="v-cliplength">0.25 min</span>
+          <input type="range" id="s-cliplength" min="6" max="60" step="1" value="15">
+          <span class="slider-val" id="v-cliplength">15 sec</span>
         </div>
       </div>
 
@@ -306,13 +328,14 @@
     function recalc() {
       const concurrency  = parseFloat(sliders.concurrency.value);
       const genTimeMin   = parseFloat(sliders.gentime.value);
-      const clipLenMin   = parseFloat(sliders.cliplength.value);
+      const clipLenSec   = parseFloat(sliders.cliplength.value);
+      const clipLenMin   = clipLenSec / 60;
       const workdayHrs   = parseFloat(sliders.workday.value);
 
       // Live labels
       displays.concurrency.textContent = concurrency;
       displays.gentime.textContent     = genTimeMin % 1 === 0 ? genTimeMin + ' min' : genTimeMin.toFixed(1) + ' min';
-      displays.cliplength.textContent  = clipLenMin.toFixed(2) + ' min';
+      displays.cliplength.textContent  = clipLenSec + ' sec';
       displays.workday.textContent     = workdayHrs + ' hrs';
 
       // Formula
@@ -347,6 +370,30 @@
 
     Object.values(sliders).forEach(s => s.addEventListener('input', recalc));
     recalc();
+
+    // Countdown timer — promo end date
+    const PROMO_END = new Date('2026-06-01T17:45:34');
+
+    function updateCountdown() {
+      const el = document.getElementById('countdown');
+      const diff = Math.max(0, PROMO_END - Date.now());
+
+      if (diff === 0) {
+        el.textContent = 'Promo ended.';
+        el.classList.add('ended');
+        return;
+      }
+
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+
+      el.textContent = `Promo ends in ${d}d ${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
   </script>
 </body>
 </html>
