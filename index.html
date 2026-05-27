@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KREA Pro · Daily Output Calculator</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --border: #2a2a2a;
+      --text: #f0f0f0;
+      --text-muted: #888888;
+      --accent: #60a5fa;
+      --note-bg: #1c1700;
+      --note-border: #7c5e00;
+      --note-text: #fcd34d;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      flex: 1;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    header { margin-bottom: 2rem; }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+
+    /* ── Inputs panel ────────────────────────────────────────────── */
+    .inputs {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      padding: 1rem 0;
+    }
+
+    .slider-row + .slider-row { border-top: 1px solid var(--border); }
+
+    .slider-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      width: 210px;
+      flex-shrink: 0;
+    }
+
+    .slider-label small {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .slider-control {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 4px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--border);
+      border-radius: 2px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid white;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid white;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 56px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Metric cards ────────────────────────────────────────────── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.875rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 560px) {
+      .cards { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1rem 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .card-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-unit {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      line-height: 1.4;
+    }
+
+    /* ── Contextual note ─────────────────────────────────────────── */
+    .note {
+      background: var(--note-bg);
+      border: 1px solid var(--note-border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.1rem;
+      font-size: 0.825rem;
+      color: var(--note-text);
+      line-height: 1.55;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Mobile tweaks ───────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .slider-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      .slider-label { width: auto; }
+      .slider-control { width: 100%; }
+      .slider-val { min-width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>KREA Pro · Daily Output Calculator</h1>
+      <p class="subtitle">Estimate how many minutes of AI video you can generate in a workday.</p>
+    </header>
+
+    <div class="inputs">
+      <div class="slider-row">
+        <div class="slider-label">Concurrent video jobs</div>
+        <div class="slider-control">
+          <input type="range" id="s-concurrency" min="1" max="4" step="1" value="2">
+          <span class="slider-val" id="v-concurrency">2</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label">
+          Generation time per clip
+          <small>minutes per clip</small>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="s-gentime" min="1" max="8" step="0.5" value="3">
+          <span class="slider-val" id="v-gentime">3 min</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label">
+          Clip length
+          <small>minutes per clip</small>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="s-cliplength" min="0.10" max="1.00" step="0.05" value="0.25">
+          <span class="slider-val" id="v-cliplength">0.25 min</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label">
+          Workday length
+          <small>hours</small>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="s-workday" min="4" max="12" step="1" value="8">
+          <span class="slider-val" id="v-workday">8 hrs</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Clips per day</div>
+        <div class="card-value" id="o-clips">—</div>
+        <div class="card-unit">clips</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Hours of video</div>
+        <div class="card-value" id="o-hours">—</div>
+        <div class="card-unit">hrs / day</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Video minutes</div>
+        <div class="card-value" id="o-mins">—</div>
+        <div class="card-unit">min / day</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Cost per clip</div>
+        <div class="card-value" id="o-cost">—</div>
+        <div class="card-unit">at $35/mo · 22 workdays<br>at current settings</div>
+      </div>
+    </div>
+
+    <div class="note" id="note"></div>
+  </div>
+
+  <footer>Estimates only. Based on KREA Pro plan ($35/mo). May 2026.</footer>
+
+  <script>
+    const sliders = {
+      concurrency: document.getElementById('s-concurrency'),
+      gentime:     document.getElementById('s-gentime'),
+      cliplength:  document.getElementById('s-cliplength'),
+      workday:     document.getElementById('s-workday'),
+    };
+
+    const displays = {
+      concurrency: document.getElementById('v-concurrency'),
+      gentime:     document.getElementById('v-gentime'),
+      cliplength:  document.getElementById('v-cliplength'),
+      workday:     document.getElementById('v-workday'),
+    };
+
+    function recalc() {
+      const concurrency  = parseFloat(sliders.concurrency.value);
+      const genTimeMin   = parseFloat(sliders.gentime.value);
+      const clipLenMin   = parseFloat(sliders.cliplength.value);
+      const workdayHrs   = parseFloat(sliders.workday.value);
+
+      // Live labels
+      displays.concurrency.textContent = concurrency;
+      displays.gentime.textContent     = genTimeMin % 1 === 0 ? genTimeMin + ' min' : genTimeMin.toFixed(1) + ' min';
+      displays.cliplength.textContent  = clipLenMin.toFixed(2) + ' min';
+      displays.workday.textContent     = workdayHrs + ' hrs';
+
+      // Formula
+      const totalMinutes = workdayHrs * 60;
+      const batchCycles  = totalMinutes / genTimeMin;
+      const totalClips   = Math.round(batchCycles * concurrency);
+      const rawVideoMins = totalClips * clipLenMin;
+      const hoursVideo   = rawVideoMins / 60;
+      const costPerClip  = 35 / (22 * totalClips);
+
+      // Cards
+      document.getElementById('o-clips').textContent = totalClips.toLocaleString();
+      document.getElementById('o-hours').textContent = hoursVideo.toFixed(2);
+      document.getElementById('o-mins').textContent  = rawVideoMins.toFixed(1);
+      document.getElementById('o-cost').textContent  = '$' + costPerClip.toFixed(4);
+
+      // Contextual note
+      const parts = [];
+
+      if (concurrency <= 2) {
+        parts.push('Concurrent jobs ≤ 2 matches the observed limit on the KREA Pro plan. For double the throughput, the KREA Max plan is worth considering.');
+      } else {
+        parts.push('Concurrent jobs 3–4 aligns with KREA\'s published specs, but real-world peak-hour queue congestion can cut actual output by 10–20%.');
+      }
+
+      if (genTimeMin >= 5) {
+        parts.push('Generation times of 5+ min are typical for 1080p output or Seedance 2 quality presets.');
+      }
+
+      document.getElementById('note').textContent = parts.join(' ');
+    }
+
+    Object.values(sliders).forEach(s => s.addEventListener('input', recalc));
+    recalc();
+  </script>
+</body>
+</html>
